@@ -1,0 +1,2104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Demo Arci</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Material+Icons&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<style>
+  :root {
+    --green-primary: #2E7D32;
+    --green-dark: #1B5E20;
+    --green-light: #4CAF50;
+    --green-accent: #69F0AE;
+    --green-surface: #E8F5E9;
+    --bg: #121212;
+    --surface: #1E1E1E;
+    --surface2: #2A2A2A;
+    --surface3: #333333;
+    --text-primary: #FFFFFF;
+    --text-secondary: rgba(255,255,255,0.6);
+    --text-disabled: rgba(255,255,255,0.38);
+    --divider: rgba(255,255,255,0.12);
+    --error: #CF6679;
+    --warning: #FFB74D;
+    --info: #4FC3F7;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 2px 8px rgba(0,0,0,0.4);
+    --shadow-lg: 0 8px 24px rgba(0,0,0,0.6);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Roboto', sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+  }
+
+  /* ── NAV TABS ── */
+  .screen-nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 1000;
+    background: #0D0D0D;
+    border-bottom: 1px solid var(--divider);
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 0 8px;
+    gap: 4px;
+  }
+  .screen-nav::-webkit-scrollbar { display: none; }
+  .screen-nav button {
+    flex-shrink: 0;
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 11px;
+    font-family: 'Roboto', sans-serif;
+    font-weight: 500;
+    padding: 12px 10px 10px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all .2s;
+    white-space: nowrap;
+    letter-spacing: .3px;
+  }
+  .screen-nav button.active {
+    color: var(--green-accent);
+    border-bottom-color: var(--green-accent);
+  }
+  .screen-nav button:hover { color: var(--text-primary); }
+
+  /* ── VIEWPORT TOGGLE ── */
+  .view-toggle {
+    position: fixed;
+    top: 48px; right: 12px;
+    z-index: 1001;
+    display: flex;
+    gap: 6px;
+    background: var(--surface2);
+    padding: 4px;
+    border-radius: 20px;
+    border: 1px solid var(--divider);
+  }
+  .view-toggle button {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 14px;
+    font-size: 11px;
+    font-family: 'Roboto', sans-serif;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    transition: all .2s;
+  }
+  .view-toggle button.active {
+    background: var(--green-primary);
+    color: #fff;
+  }
+  .view-toggle .material-icons { font-size: 14px; }
+
+  /* ── SCREENS WRAPPER ── */
+  .screens-wrapper {
+    padding-top: 90px;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  .screen { display: none; width: 100%; }
+  .screen.active { display: block; }
+
+  /* ── MOBILE FRAME ── */
+  .mobile-frame {
+    width: 390px;
+    min-height: 760px;
+    background: var(--surface);
+    border-radius: 32px;
+    border: 2px solid var(--surface3);
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+    margin: 0 auto 40px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── DESKTOP FRAME ── */
+  .desktop-frame {
+    width: 100%;
+    max-width: 1200px;
+    min-height: 760px;
+    background: var(--surface);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+    margin: 0 auto 40px;
+    display: none;
+  }
+
+  /* Desktop layout: sidebar + main content */
+  .desktop-layout {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    min-height: 760px;
+  }
+  .desktop-sidebar {
+    background: #161616;
+    border-right: 1px solid var(--divider);
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .desktop-sidebar .logo-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 8px 20px;
+    border-bottom: 1px solid var(--divider);
+    margin-bottom: 8px;
+  }
+  .desktop-sidebar .logo-icon {
+    width: 36px; height: 36px;
+    background: var(--green-primary);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .desktop-sidebar .logo-icon .material-icons { font-size: 20px; color: #fff; }
+  .desktop-sidebar .logo-text { font-size: 14px; font-weight: 700; color: #fff; }
+  .desktop-sidebar .logo-sub { font-size: 10px; color: var(--text-secondary); }
+
+  .sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all .2s;
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .sidebar-item:hover { background: var(--surface3); color: var(--text-primary); }
+  .sidebar-item.active {
+    background: rgba(46,125,50,0.2);
+    color: var(--green-accent);
+  }
+  .sidebar-item .material-icons { font-size: 18px; }
+
+  .desktop-main {
+    padding: 28px 32px;
+    overflow-y: auto;
+  }
+  .desktop-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  .desktop-header h1 { font-size: 22px; font-weight: 700; }
+  .desktop-header .subtitle { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+
+  /* ── SHARED COMPONENTS ── */
+  .app-bar {
+    background: var(--surface2);
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--divider);
+  }
+  .app-bar .brand { display: flex; align-items: center; gap: 10px; }
+  .app-bar .brand-icon {
+    width: 32px; height: 32px;
+    background: var(--green-primary);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .app-bar .brand-icon .material-icons { font-size: 18px; color: #fff; }
+  .app-bar .brand-name { font-size: 14px; font-weight: 700; }
+  .app-bar .brand-sub { font-size: 10px; color: var(--text-secondary); }
+  .app-bar .client-chip {
+    margin-left: auto;
+    background: var(--surface3);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--green-accent);
+    border: 1px solid rgba(105,240,174,0.2);
+  }
+
+  .progress-bar-wrap {
+    padding: 10px 16px 6px;
+    background: var(--surface2);
+  }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+  }
+  .progress-track {
+    height: 4px;
+    background: var(--surface3);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green-primary), var(--green-light));
+    border-radius: 2px;
+    transition: width .4s ease;
+  }
+
+  .screen-content {
+    padding: 16px;
+    flex: 1;
+    overflow-y: auto;
+  }
+  .screen-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .screen-subtitle {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 18px;
+    line-height: 1.4;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--surface2);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+    border: 1px solid var(--divider);
+  }
+  .card-title {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    margin-bottom: 8px;
+  }
+
+  /* Form elements */
+  .field {
+    margin-bottom: 14px;
+  }
+  .field label {
+    display: block;
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+  }
+  .field input, .field select, .field textarea {
+    width: 100%;
+    background: var(--surface3);
+    border: 1px solid var(--divider);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    color: var(--text-primary);
+    font-size: 14px;
+    font-family: 'Roboto', sans-serif;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .field input:focus, .field select:focus {
+    border-color: var(--green-light);
+  }
+  .field select { appearance: none; }
+  .field-icon-wrap { position: relative; }
+  .field-icon-wrap .material-icons {
+    position: absolute;
+    right: 12px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-secondary);
+    font-size: 18px;
+    pointer-events: none;
+  }
+  .field-icon-wrap input { padding-right: 40px; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border-radius: var(--radius-sm);
+    border: none;
+    font-size: 14px;
+    font-weight: 500;
+    font-family: 'Roboto', sans-serif;
+    cursor: pointer;
+    transition: all .2s;
+    letter-spacing: .3px;
+  }
+  .btn-primary {
+    background: var(--green-primary);
+    color: #fff;
+    width: 100%;
+  }
+  .btn-primary:hover { background: var(--green-dark); }
+  .btn-secondary {
+    background: var(--surface3);
+    color: var(--text-primary);
+    border: 1px solid var(--divider);
+  }
+  .btn-secondary:hover { background: #3a3a3a; }
+  .btn-outline {
+    background: transparent;
+    color: var(--green-light);
+    border: 1px solid var(--green-primary);
+  }
+  .btn-danger {
+    background: var(--error);
+    color: #fff;
+  }
+  .btn .material-icons { font-size: 18px; }
+
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .btn-row .btn { flex: 1; }
+
+  /* Bottom nav */
+  .bottom-nav {
+    display: flex;
+    gap: 10px;
+    padding: 12px 16px;
+    background: var(--surface2);
+    border-top: 1px solid var(--divider);
+  }
+  .bottom-nav .btn { flex: 1; padding: 10px; font-size: 13px; }
+
+  /* Chips / Type selectors */
+  .type-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .type-card {
+    background: var(--surface3);
+    border: 2px solid var(--divider);
+    border-radius: var(--radius);
+    padding: 16px;
+    cursor: pointer;
+    transition: all .2s;
+    text-align: center;
+  }
+  .type-card:hover, .type-card.selected {
+    border-color: var(--green-primary);
+    background: rgba(46,125,50,0.15);
+  }
+  .type-card.selected { border-color: var(--green-accent); }
+  .type-card .material-icons {
+    font-size: 28px;
+    color: var(--green-light);
+    margin-bottom: 8px;
+    display: block;
+  }
+  .type-card span {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  /* Info rows */
+  .info-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--divider);
+  }
+  .info-row:last-child { border-bottom: none; }
+  .info-row .material-icons { font-size: 18px; color: var(--green-light); flex-shrink: 0; }
+  .info-row .label { font-size: 11px; color: var(--text-secondary); }
+  .info-row .value { font-size: 14px; font-weight: 500; }
+
+  /* Ticket badge */
+  .ticket-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(46,125,50,0.2);
+    border: 1px solid var(--green-primary);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--green-accent);
+    margin-bottom: 12px;
+  }
+  .ticket-badge .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--green-accent);
+  }
+
+  /* Timer */
+  .timer-display {
+    text-align: center;
+    padding: 30px 16px;
+  }
+  .timer-digits {
+    font-size: 56px;
+    font-weight: 300;
+    letter-spacing: 4px;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 8px;
+  }
+  .timer-label { font-size: 12px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; }
+  .timer-btn {
+    margin: 20px auto 0;
+    width: 180px;
+    display: flex;
+  }
+
+  /* Checklist */
+  .checklist-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--divider);
+  }
+  .checklist-item:last-child { border-bottom: none; }
+  .check-label { flex: 1; font-size: 14px; }
+  .check-actions { display: flex; gap: 8px; }
+  .check-btn {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    font-family: 'Roboto', sans-serif;
+    font-weight: 600;
+    transition: all .2s;
+  }
+  .check-btn.si { background: rgba(76,175,80,0.2); color: var(--green-light); border: 1px solid var(--green-primary); }
+  .check-btn.no { background: rgba(207,102,121,0.15); color: var(--error); border: 1px solid rgba(207,102,121,0.3); }
+  .check-btn.si.active { background: var(--green-primary); color: #fff; }
+  .check-btn.no.active { background: var(--error); color: #fff; }
+
+  /* Repuestos */
+  .repuesto-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--divider);
+  }
+  .repuesto-icon {
+    width: 36px; height: 36px;
+    background: rgba(46,125,50,0.15);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .repuesto-icon .material-icons { font-size: 18px; color: var(--green-light); }
+  .repuesto-name { flex: 1; font-size: 13px; font-weight: 500; }
+  .repuesto-qty {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .qty-btn {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 1px solid var(--divider);
+    background: var(--surface3);
+    color: var(--text-primary);
+    cursor: pointer;
+    font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .qty-val { font-size: 14px; font-weight: 700; min-width: 20px; text-align: center; }
+
+  /* Signature canvas */
+  .sign-canvas-wrap {
+    background: #fff;
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 12px;
+    border: 2px solid var(--green-primary);
+  }
+  .sign-canvas-wrap canvas {
+    display: block;
+    width: 100%;
+    cursor: crosshair;
+  }
+  .sign-name {
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-secondary);
+    padding: 8px;
+    background: var(--surface2);
+    border-top: 1px solid var(--divider);
+  }
+
+  /* Score ring */
+  .score-ring {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+  }
+  .ring-svg { transform: rotate(-90deg); }
+  .ring-bg { fill: none; stroke: var(--surface3); stroke-width: 10; }
+  .ring-fill { fill: none; stroke: var(--green-light); stroke-width: 10; stroke-linecap: round; stroke-dasharray: 283; stroke-dashoffset: 42; transition: stroke-dashoffset .6s ease; }
+  .ring-value { font-size: 32px; font-weight: 700; color: var(--green-accent); margin-top: -8px; }
+  .ring-label { font-size: 12px; color: var(--text-secondary); }
+
+  /* Summary items */
+  .summary-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--divider);
+  }
+  .summary-item:last-child { border-bottom: none; }
+  .summary-icon { font-size: 18px; }
+  .summary-icon.ok { color: var(--green-light); }
+  .summary-icon.pending { color: var(--warning); }
+  .summary-text { flex: 1; font-size: 13px; }
+  .summary-status {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-weight: 500;
+  }
+  .summary-status.ok { background: rgba(76,175,80,0.15); color: var(--green-light); }
+  .summary-status.pending { background: rgba(255,183,77,0.15); color: var(--warning); }
+
+  /* Status chips */
+  .status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .chip-approved { background: rgba(76,175,80,0.15); color: var(--green-light); border: 1px solid rgba(76,175,80,0.3); }
+  .chip-pending { background: rgba(255,183,77,0.15); color: var(--warning); border: 1px solid rgba(255,183,77,0.3); }
+  .chip-live { background: rgba(105,240,174,0.15); color: var(--green-accent); border: 1px solid rgba(105,240,174,0.3); }
+
+  /* Login specific */
+  .login-hero {
+    background: linear-gradient(160deg, #0D2B0F 0%, #1B3A1D 50%, #0D0D0D 100%);
+    padding: 48px 24px 32px;
+    text-align: center;
+    border-bottom: 1px solid rgba(46,125,50,0.3);
+  }
+  .login-logo {
+    width: 72px; height: 72px;
+    background: var(--green-primary);
+    border-radius: 18px;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 16px;
+    box-shadow: 0 0 32px rgba(46,125,50,0.5);
+  }
+  .login-logo .material-icons { font-size: 40px; color: #fff; }
+
+  .divider { height: 1px; background: var(--divider); margin: 14px 0; }
+
+  /* Textarea */
+  .field textarea {
+    min-height: 80px;
+    resize: none;
+  }
+
+  /* Desktop grid for forms */
+  .desktop-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .desktop-form-grid .field.full { grid-column: 1 / -1; }
+
+  /* Responsive desktop-specific styles */
+  @media (min-width: 768px) {
+    .desktop-frame { display: block; }
+  }
+
+  /* Toggle view states */
+  body.view-mobile .desktop-frame { display: none !important; }
+  body.view-mobile .mobile-frame { display: flex !important; }
+  body.view-desktop .mobile-frame { display: none !important; }
+  body.view-desktop .desktop-frame { display: block !important; }
+  body.view-desktop .screens-wrapper { padding-top: 80px; }
+
+  /* Login screen */
+  #s-login .mobile-frame, #s-login .desktop-frame { display: flex; flex-direction: column; }
+
+  /* Scrollable step summary */
+  .steps-summary {
+    display: flex;
+    gap: 8px;
+    padding: 10px 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--divider);
+  }
+  .steps-summary::-webkit-scrollbar { display: none; }
+  .step-dot {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+  .step-dot .dot {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    border: 2px solid var(--divider);
+    font-size: 9px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-secondary);
+  }
+  .step-dot.done .dot { background: var(--green-primary); border-color: var(--green-primary); color: #fff; }
+  .step-dot.current .dot { border-color: var(--green-accent); color: var(--green-accent); }
+  .step-dot .step-lbl { font-size: 8px; color: var(--text-secondary); width: 36px; text-align: center; line-height: 1.2; }
+
+  /* Desktop sidebar active screen simulation */
+  .desktop-layout .screen-body { flex: 1; }
+
+  .alert-box {
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-size: 13px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .alert-box .material-icons { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+  .alert-info { background: rgba(79,195,247,0.1); border: 1px solid rgba(79,195,247,0.25); color: var(--info); }
+  .alert-success { background: rgba(76,175,80,0.1); border: 1px solid rgba(76,175,80,0.25); color: var(--green-light); }
+  .alert-warning { background: rgba(255,183,77,0.1); border: 1px solid rgba(255,183,77,0.25); color: var(--warning); }
+</style>
+</head>
+<body class="view-mobile">
+
+<!-- Screen Nav Tabs -->
+<nav class="screen-nav" id="screenNav">
+  <button class="active" data-target="s-login">1. Login</button>
+  <button data-target="s-seleccion">2. Selección</button>
+  <button data-target="s-inicio">3. Inicio Atención</button>
+  <button data-target="s-confirmacion">4. Confirmación</button>
+  <button data-target="s-ticket">5. Ticket</button>
+  <button data-target="s-tiempo">6. Tiempo</button>
+  <button data-target="s-checklist">7. Checklist</button>
+  <button data-target="s-repuestos">8. Repuestos</button>
+  <button data-target="s-estado">9. Estado Final</button>
+  <button data-target="s-firma">10. Firma</button>
+  <button data-target="s-resumen">11. Resumen</button>
+</nav>
+
+<!-- View Toggle -->
+<div class="view-toggle">
+  <button class="active" id="btn-mobile"><span class="material-icons">smartphone</span>Móvil</button>
+  <button id="btn-desktop"><span class="material-icons">desktop_mac</span>Escritorio</button>
+</div>
+
+<div class="screens-wrapper">
+
+  <!-- ════════════════════════════════════
+       SCREEN 1: LOGIN
+  ════════════════════════════════════ -->
+  <div class="screen active" id="s-login">
+    <!-- MOBILE -->
+    <div class="mobile-frame">
+      <div class="login-hero">
+        <div class="login-logo"><span class="material-icons">print</span></div>
+        <div style="font-size:22px;font-weight:700;margin-bottom:4px;">Demo Arci</div>
+        <div style="font-size:13px;color:var(--text-secondary);">Bienvenido — inicia sesión para comenzar</div>
+      </div>
+      <div class="screen-content">
+        <div style="margin-bottom:8px;font-size:12px;color:var(--text-secondary);text-align:center;">Acceso Seguro y Encriptado</div>
+        <div class="field">
+          <label>Usuario</label>
+          <div class="field-icon-wrap">
+            <input type="text" placeholder="Ingrese su usuario" value="">
+            <span class="material-icons">person</span>
+          </div>
+        </div>
+        <div class="field">
+          <label>Contraseña</label>
+          <div class="field-icon-wrap">
+            <input type="password" placeholder="••••••••" value="">
+            <span class="material-icons">visibility_off</span>
+          </div>
+        </div>
+        <div style="font-size:12px;color:var(--green-light);text-align:right;margin-bottom:14px;cursor:pointer;">¿Olvidó su contraseña?</div>
+        <button class="btn btn-primary" onclick="gotoScreen('s-seleccion')">
+          <span class="material-icons">login</span>Ingresar
+        </button>
+        <div class="divider"></div>
+        <div style="font-size:11px;color:var(--text-secondary);text-align:center;">Demo: usuario / contraseña</div>
+      </div>
+      <div style="padding:12px;text-align:center;font-size:10px;color:var(--text-disabled);border-top:1px solid var(--divider);">© 2026 Arci. Todos los derechos reservados.</div>
+    </div>
+
+    <!-- DESKTOP -->
+    <div class="desktop-frame">
+      <div style="display:grid;grid-template-columns:1fr 1fr;min-height:760px;">
+        <div style="background:linear-gradient(160deg,#0D2B0F,#1a3e1c,#0D0D0D);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px;">
+          <div class="login-logo" style="width:96px;height:96px;border-radius:24px;"><span class="material-icons" style="font-size:52px;">print</span></div>
+          <div style="font-size:28px;font-weight:700;margin:20px 0 8px;text-align:center;">Demo Arci</div>
+          <div style="font-size:15px;color:var(--text-secondary);text-align:center;max-width:280px;line-height:1.6;">Sistema de gestión de servicios técnicos para flotas de impresión</div>
+          <div style="margin-top:40px;display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:360px;">
+            <div style="background:rgba(46,125,50,0.15);border:1px solid rgba(46,125,50,0.3);border-radius:10px;padding:14px;text-align:center;">
+              <div style="font-size:22px;font-weight:700;color:var(--green-accent);">98%</div>
+              <div style="font-size:11px;color:var(--text-secondary);">Uptime de impresoras</div>
+            </div>
+            <div style="background:rgba(46,125,50,0.15);border:1px solid rgba(46,125,50,0.3);border-radius:10px;padding:14px;text-align:center;">
+              <div style="font-size:22px;font-weight:700;color:var(--green-accent);">24/7</div>
+              <div style="font-size:11px;color:var(--text-secondary);">Soporte técnico</div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:center;padding:48px;">
+          <div style="width:100%;max-width:380px;">
+            <div style="font-size:24px;font-weight:700;margin-bottom:6px;">Iniciar Sesión</div>
+            <div style="font-size:14px;color:var(--text-secondary);margin-bottom:32px;">Ingrese sus credenciales para continuar</div>
+            <div class="field">
+              <label>Usuario</label>
+              <div class="field-icon-wrap">
+                <input type="text" placeholder="Ingrese su usuario">
+                <span class="material-icons">person</span>
+              </div>
+            </div>
+            <div class="field">
+              <label>Contraseña</label>
+              <div class="field-icon-wrap">
+                <input type="password" placeholder="••••••••">
+                <span class="material-icons">visibility_off</span>
+              </div>
+            </div>
+            <div style="font-size:12px;color:var(--green-light);text-align:right;margin-bottom:20px;cursor:pointer;">¿Olvidó su contraseña?</div>
+            <button class="btn btn-primary" style="font-size:15px;padding:14px;" onclick="gotoScreen('s-seleccion')">
+              <span class="material-icons">login</span>Ingresar al sistema
+            </button>
+            <div style="margin-top:20px;font-size:12px;color:var(--text-secondary);text-align:center;"><span class="material-icons" style="font-size:14px;vertical-align:-3px;color:var(--green-light)">lock</span> Acceso seguro y encriptado</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ════════════════════════════════════
+       SCREEN 2: SELECCIÓN DE TIPO
+  ════════════════════════════════════ -->
+  <div class="screen" id="s-seleccion">
+    <div class="mobile-frame">
+      <div class="app-bar">
+        <div class="brand">
+          <div class="brand-icon"><span class="material-icons">print</span></div>
+          <div><div class="brand-name">Demo Arci</div><div class="brand-sub">Selección de Tipo</div></div>
+        </div>
+        <div class="client-chip">DEMO ARCI</div>
+      </div>
+      <div class="steps-summary">
+        <div class="step-dot current"><div class="dot">1</div><div class="step-lbl">Tipo</div></div>
+        <div class="step-dot"><div class="dot">2</div><div class="step-lbl">Inicio</div></div>
+        <div class="step-dot"><div class="dot">3</div><div class="step-lbl">Ticket</div></div>
+        <div class="step-dot"><div class="dot">4</div><div class="step-lbl">Tiempo</div></div>
+        <div class="step-dot"><div class="dot">5</div><div class="step-lbl">Check</div></div>
+        <div class="step-dot"><div class="dot">6</div><div class="step-lbl">Rep.</div></div>
+        <div class="step-dot"><div class="dot">7</div><div class="step-lbl">Estado</div></div>
+        <div class="step-dot"><div class="dot">8</div><div class="step-lbl">Firma</div></div>
+      </div>
+      <div class="screen-content">
+        <div class="screen-title">Propósito de la Visita</div>
+        <div class="screen-subtitle">Seleccione el tipo de atención para adaptar las necesidades de diagnóstico.</div>
+        <div class="type-grid">
+          <div class="type-card selected" onclick="selectType(this)">
+            <span class="material-icons">build</span>
+            <span>Mantenimiento Preventivo</span>
+          </div>
+          <div class="type-card" onclick="selectType(this)">
+            <span class="material-icons">warning</span>
+            <span>Atención de Incidencia</span>
+          </div>
+          <div class="type-card" onclick="selectType(this)">
+            <span class="material-icons">install_desktop</span>
+            <span>Instalación de Impresora</span>
+          </div>
+          <div class="type-card" onclick="selectType(this)">
+            <span class="material-icons">swap_horiz</span>
+            <span>Cambio de Equipo</span>
+          </div>
+        </div>
+        <div class="alert-info alert-box">
+          <span class="material-icons">info</span>
+          <div>Mantenimiento Preventivo: Mantenimiento de rutina para prolongar la operatividad del equipo.</div>
+        </div>
+      </div>
+      <div class="bottom-nav">
+        <button class="btn btn-secondary" onclick="gotoScreen('s-login')"><span class="material-icons">arrow_back</span>Atrás</button>
+        <button class="btn btn-primary" onclick="gotoScreen('s-inicio')">Siguiente<span class="material-icons">arrow_forward</span></button>
+      </div>
+    </div>
+
+    <div class="desktop-frame">
+      <div class="desktop-layout">
+        <div class="desktop-sidebar">
+          <div class="logo-area">
+            <div class="logo-icon"><span class="material-icons">print</span></div>
+            <div><div class="logo-text">Demo</div><div class="logo-sub">Arci</div></div>
+          </div>
+          <div class="sidebar-item active"><span class="material-icons">category</span>Tipo de Atención</div>
+          <div class="sidebar-item"><span class="material-icons">play_circle</span>Inicio</div>
+          <div class="sidebar-item"><span class="material-icons">confirmation_number</span>Ticket</div>
+          <div class="sidebar-item"><span class="material-icons">timer</span>Tiempo</div>
+          <div class="sidebar-item"><span class="material-icons">checklist</span>Checklist</div>
+          <div class="sidebar-item"><span class="material-icons">inventory</span>Repuestos</div>
+          <div class="sidebar-item"><span class="material-icons">assessment</span>Estado Final</div>
+          <div class="sidebar-item"><span class="material-icons">draw</span>Firma</div>
+          <div style="margin-top:auto;">
+            <div style="font-size:11px;color:var(--text-secondary);padding:8px 12px;">Cliente: <strong style="color:var(--green-accent)">DEMO ARCI</strong></div>
+          </div>
+        </div>
+        <div class="desktop-main">
+          <div class="desktop-header">
+            <div><h1>Propósito de la Visita</h1><div class="subtitle">Seleccione el tipo de atención para adaptar el diagnóstico</div></div>
+            <div class="status-chip chip-live"><span class="material-icons" style="font-size:12px">fiber_manual_record</span>Sesión activa</div>
+          </div>
+          <div class="type-grid" style="grid-template-columns:1fr 1fr 1fr 1fr;">
+            <div class="type-card selected"><span class="material-icons" style="font-size:36px">build</span><span>Mantenimiento Preventivo</span></div>
+            <div class="type-card"><span class="material-icons" style="font-size:36px">warning</span><span>Atención de Incidencia</span></div>
+            <div class="type-card"><span class="material-icons" style="font-size:36px">install_desktop</span><span>Instalación</span></div>
+            <div class="type-card"><span class="material-icons" style="font-size:36px">swap_horiz</span><span>Cambio de Equipo</span></div>
+          </div>
+          <div class="alert-info alert-box" style="max-width:600px;">
+            <span class="material-icons">info</span>
+            <div>Mantenimiento Preventivo seleccionado: Rutina programada para prolongar la operatividad del equipo.</div>
+          </div>
+          <div class="btn-row" style="justify-content:flex-end;max-width:600px;">
+            <button class="btn btn-secondary" onclick="gotoScreen('s-login')"><span class="material-icons">arrow_back</span>Atrás</button>
+            <button class="btn btn-primary" style="max-width:180px;" onclick="gotoScreen('s-inicio')">Siguiente<span class="material-icons">arrow_forward</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ════════════════════════════════════
+       SCREEN 3: INICIO DE ATENCIÓN
+  ════════════════════════════════════ -->
+  <div class="screen" id="s-inicio">
+    <div class="mobile-frame">
+      <div class="app-bar">
+        <div class="brand">
+          <div class="brand-icon"><span class="material-icons">print</span></div>
+          <div><div class="brand-name">Demo Arci</div><div class="brand-sub">Inicio de Atención</div></div>
+        </div>
+        <div class="client-chip">DEMO ARCI</div>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-label"><span>Progreso del Servicio</span><span>20% Completado</span></div>
+        <div class="progress-track"><div class="progress-fill" style="width:20%"></div></div>
+      </div>
+      <div class="screen-content">
+        <div class="screen-title">Inicio de Atención</div>
+        <div class="screen-subtitle">Ingrese el número de serie para comenzar el proceso de diagnóstico.</div>
+        <div class="field">
+          <label>Número de Serie</label>
+          <div class="field-icon-wrap">
+            <input type="text" placeholder="Ej. PT-000221-X" value="VCOSYS3RJ455AN">
+            <span class="material-icons">qr_code_scanner</span>
+          </div>
+        </div>
+        <div class="alert-info alert-box">
+          <span class="material-icons">info</span>
+          <div>Encuentre el código QR o ingrese el código manualmente en el espacio técnico.</div>
+        </div>
+        <div class="field">
+          <label>Código</label>
+          <input type="text" value="TK-2024-883" placeholder="Código de Orden de Trabajo">
+        </div>
+        <div class="field">
+          <label>Área</label>
+          <div class="field-icon-wrap">
+            <select>
+              <option>Logística Central</option>
+              <option>Recursos Humanos</option>
+              <option>Finanzas</option>
+            </select>
+            <span class="material-icons">expand_more</span>
+          </div>
+        </div>
+        <div class="field">
+          <label>Fecha Actual</label>
+          <input type="text" value="15 de junio de 2026" readonly>
+        </div>
+        <div class="field">
+          <label>Técnico Asignado</label>
+          <input type="text" value="Juan Pérez" readonly>
+        </div>
+      </div>
+      <div class="bottom-nav">
+        <button class="btn btn-secondary" onclick="gotoScreen('s-seleccion')"><span class="material-icons">arrow_back</span>Atrás</button>
+        <button class="btn btn-primary" onclick="gotoScreen('s-confirmacion')">Siguiente<span class="material-icons">arrow_forward</span></button>
+      </div>
+    </div>
+
+    <div class="desktop-frame">
+      <div class="desktop-layout">
+        <div class="desktop-sidebar">
+          <div class="logo-area">
+            <div class="logo-icon"><span class="material-icons">print</span></div>
+            <div><div class="logo-text">Demo</div><div class="logo-sub">Arci</div></div>
+          </div>
+          <div class="sidebar-item"><span class="material-icons">category</span>Tipo de Atención</div>
+          <div class="sidebar-item active"><span class="material-icons">play_circle</span>Inicio</div>
+          <div class="sidebar-item"><span class="material-icons">confirmation_number</span>Ticket</div>
+          <div class="sidebar-item"><span class="material-icons">timer</span>Tiempo</div>
+          <div class="sidebar-item"><span class="material-icons">checklist</span>Checklist</div>
+          <div class="sidebar-item"><span class="material-icons">inventory</span>Repuestos</div>
+          <div class="sidebar-item"><span class="material-icons">assessment</span>Estado Final</div>
+          <div class="sidebar-item"><span class="material-icons">draw</span>Firma</div>
+        </div>
+        <div class="desktop-main">
+          <div class="desktop-header">
+            <div><h1>Inicio de Atención</h1><div class="subtitle">20% completado</div></div>
+          </div>
+          <div class="progress-bar-wrap" style="border-radius:var(--radius);margin-bottom:20px;background:var(--surface2);">
+            <div class="progress-label"><span>Progreso del Servicio</span><span>20%</span></div>
+            <div class="progress-track"><div class="progress-fill" style="width:20%"></div></div>
+          </div>
+          <div class="desktop-form-grid">
+            <div class="field">
+              <label>Número de Serie</label>
+              <div class="field-icon-wrap">
+                <input type="text" value="PT-000221-X">
+                <span class="material-icons">qr_code_scanner</span>
+              </div>
+            </div>
+            <div class="field">
+              <label>Código</label>
+              <input type="text" value="TK-2024-883">
+            </div>
+            <div class="field">
+              <label>Área</label>
+              <div class="field-icon-wrap">
+                <select><option>Logística Central</option></select>
+                <span class="material-icons">expand_more</span>
+              </div>
+            </div>
+            <div class="field">
+              <label>Fecha Actual</label>
+              <input type="text" value="15 de junio de 2026" readonly>
+            </div>
+            <div class="field full">
+              <label>Técnico Asignado</label>
+              <input type="text" value="Juan Pérez" readonly>
+            </div>
+          </div>
+          <div class="btn-row" style="justify-content:flex-end;">
+            <button class="btn btn-secondary" onclick="gotoScreen('s-seleccion')"><span class="material-icons">arrow_back</span>Atrás</button>
+            <button class="btn btn-primary" style="max-width:180px;" onclick="gotoScreen('s-confirmacion')">Siguiente<span class="material-icons">arrow_forward</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ════════════════════════════════════
+       SCREEN 4: CONFIRMACIÓN
+  ════════════════════════════════════ -->
+  <div class="screen" id="s-confirmacion">
+    <div class="mobile-frame">
+      <div class="app-bar">
+        <div class="brand">
+          <div class="brand-icon"><span class="material-icons">print</span></div>
+          <div><div class="brand-name">Demo Arci</div><div class="brand-sub">Confirmación</div></div>
+        </div>
+        <div class="client-chip">DEMO ARCI</div>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-label"><span>Progreso del Servicio</span><span>35% Completado</span></div>
+        <div class="progress-track"><div class="progress-fill" style="width:35%"></div></div>
+      </div>
+      <div class="screen-content">
+        <div class="screen-title">Confirmar Datos</div>
+        <div class="screen-subtitle">Verifique los datos del cliente antes de continuar.</div>
+        <div class="card">
+          <div class="card-title">Especificaciones Técnicas</div>
+          <div class="info-row">
+            <span class="material-icons">business</span>
+            <div><div class="label">Empresa</div><div class="value">Demo Empresa SRC</div></div>
+          </div>
+          <div class="info-row">
+            <span class="material-icons">confirmation_number</span>
+            <div><div class="label">Código de Ticket</div><div class="value">TK-2024-883</div></div>
+          </div>
+          <div class="info-row">
+            <span class="material-icons">location_on</span>
+            <div><div class="label">Área</div><div class="value">Logística Central</div></div>
+          </div>
+          <div class="info-row">
+            <span class="material-icons">place</span>
+            <div><div class="label">Sede</div><div class="value">Campus Norte - Edificio B</div></div>
+          </div>
+          <div class="info-row">
+            <span class="material-icons">person</span>
+            <div><div class="label">Responsable</div><div class="value">Ing. Marcos Valenzuela</div></div>
+          </div>
+        </div>
+        <div class="alert-success alert-box">
+          <span class="material-icons">check_circle</span>
+          <div>Datos verificados correctamente. Puede continuar al registro del ticket.</div>
+        </div>
+      </div>
+      <div class="bottom-nav">
+        <button class="btn btn-secondary" onclick="gotoScreen('s-inicio')"><span class="material-icons">arrow_back</span>Atrás</button>
+        <button class="btn btn-primary" onclick="gotoScreen('s-ticket')">Siguiente<span class="material-icons">arrow_forward</span></button>
+      </div>
+    </div>
+
+    <div class="desktop-frame">
+      <div class="desktop-layout">
+        <div class="desktop-sidebar">
+          <div class="logo-area">
+            <div class="logo-icon"><span class="material-icons">print</span></div>
+            <div><div class="logo-text">Demo</div><div class="logo-sub">Arci</div></div>
+          </div>
+          <div class="sidebar-item"><span class="material-icons">category</span>Tipo de Atención</div>
+          <div class="sidebar-item"><span class="material-icons">play_circle</span>Inicio</div>
+          <div class="sidebar-item active"><span class="material-icons">fact_check</span>Confirmación</div>
+          <div class="sidebar-item"><span class="material-icons">confirmation_number</span>Ticket</div>
+          <div class="sidebar-item"><span class="material-icons">timer</span>Tiempo</div>
+          <div class="sidebar-item"><span class="material-icons">checklist</span>Checklist</div>
+          <div class="sidebar-item"><span class="material-icons">inventory</span>Repuestos</div>
+          <div class="sidebar-item"><span class="material-icons">draw</span>Firma</div>
+        </div>
+        <div class="desktop-main">
+          <div class="desktop-header">
+            <div><h1>Confirmar Datos</h1><div class="subtitle">35% completado</div></div>
+            <div class="status-chip chip-approved"><span class="material-icons" style="font-size:12px">check</span>Verificado</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+            <div class="card">
+              <div class="card-title">Especificaciones Técnicas</div>
+              <div class="info-row"><span class="material-icons">business</span><div><div class="label">Empresa</div><div class="value">Demo Empresa SRC</div></div></div>
+              <div class="info-row"><span class="material-icons">confirmation_number</span><div><div class="label">Código Ticket</div><div class="value">TK-2024-883</div></div></div>
+              <div class="info-row"><span class="material-icons">location_on</span><div><div class="label">Área</div><div class="value">Logística Central</div></div></div>
+            </div>
+            <div class="card">
+              <div class="card-title">Ubicación y Contacto</div>
+              <div class="info-row"><span class="material-icons">place</span><div><div class="label">Sede</div><div class="value">Campus Norte - Edificio B</div></div></div>
+              <div class="info-row"><span class="material-icons">person</span><div><div class="label">Responsable</div><div class="value">Ing. Marcos Valenzuela</div></div></div>
+              <div class="info-row"><span class="material-icons">calendar_today</span><div><div class="label">Fecha</div><div class="value">15 de junio de 2026</div></div></div>
+            </div>
+          </div>
+          <div class="alert-success alert-box" style="margin-top:16px;">
+            <span class="material-icons">check_circle</span>
+            <div>Datos verificados correctamente. Puede continuar al registro del ticket.</div>
+          </div>
+          <div class="btn-row" style="justify-content:flex-end;margin-top:20px;">
+            <button class="btn btn-secondary" onclick="gotoScreen('s-inicio')"><span class="material-icons">arrow_back</span>Atrás</button>
+            <button class="btn btn-primary" style="max-width:180px;" onclick="gotoScreen('s-ticket')">Siguiente<span class="material-icons">arrow_forward</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ════════════════════════════════════
+       SCREEN 5: REGISTRO DEL TICKET
+  ════════════════════════════════════ -->
+  <div class="screen" id="s-ticket">
+    <div class="mobile-frame">
+      <div class="app-bar">
+        <div class="brand">
+          <div class="brand-icon"><span class="material-icons">print</span></div>
+          <div><div class="brand-name">Demo Arci</div><div class="brand-sub">Registro de Ticket</div></div>
+        </div>
+        <div class="client-chip">DEMO ARCI</div>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-label"><span>Progreso del Servicio</span><span>50% Completado</span></div>
+        <div class="progress-track"><div class="progress-fill" style="width:50%"></div></div>
+      </div>
+      <div class="screen-content">
+        <div class="screen-title">Registro del Ticket</div>
+        <div class="screen-subtitle">Complete los datos del ticket para proseguir la atención.</div>
+        <div class="ticket-badge"><div class="dot"></div>#TK-2024-883</div>
+        <div class="card">
+          <div class="info-row">
+            <span class="material-icons">print</span>
+            <div><div class="label">Modelo de Impresora</div><div class="value">HP LaserJet Enterprise M608</div></div>
+          </div>
+          <div class="info-row">
+            <span class="material-icons">qr_code</span>
+            <div><div class="label">Número de Serie</div><div class="value">VCOSYS 3RJ455AN</div></div>
+          </div>
+          <div class="info-row">
+            <span class="material-icons">location_on</span>
+            <div><div class="label">Área / Piso</div><div class="value">Logística Central - 3er Piso</div></div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Número de Ticket MESA DE SERVICIO</label>
+          <input type="text" placeholder="SL-SD-0000###" value="SL-SD-000891">
+        </div>
+        <div class="field">
+          <label>Técnico Asignado</label>
+          <input type="text" value="Carlos Mendoza" readonly>
+        </div>
+        <div class="card">
+          <div class="card-title">Resumen del Estado</div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;align-items:center;gap:8px;font-size:13px;"><span class="material-icons" style="font-size:16px;color:var(--green-light)">check_circle</span>Diagnóstico Inicial</div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:13px;"><span class="material-icons" style="font-size:16px;color:var(--green-light)">check_circle</span>Registro de Ticket</div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-secondary);"><span class="material-icons" style="font-size:16px;color:var(--divider)">radio_button_unchecked</span>Registro de Repuestos</div>
+          </div>
+        </div>
+      </div>
+      <div class="bottom-nav">
+        <button class="btn btn-secondary" onclick="gotoScreen('s-confirmacion')"><span class="material-icons">arrow_back</span>Atrás</button>
+        <button class="btn btn-primary" onclick="gotoScreen('s-tiempo')">Continuar<span class="material-icons">arrow_forward</span></button>
+      </div>
+    </div>
+
+    <div class="desktop-frame">
+      <div class="desktop-layout">
+        <div class="desktop-sidebar">
+          <div class="logo-area">
+            <div class="logo-icon"><span class="material-icons">print</span></div>
+            <div><div class="logo-text">Demo</div><div class="logo-sub">Arci</div></div>
+          </div>
+          <div class="sidebar-item"><span class="material-icons">category</span>Tipo</div>
+          <div class="sidebar-item"><span class="material-icons">play_circle</span>Inicio</div>
+          <div class="sidebar-item"><span class="material-icons">fact_check</span>Confirmación</div>
+          <div class="sidebar-item active"><span class="material-icons">confirmation_number</span>Ticket</div>
+          <div class="sidebar-item"><span class="material-icons">timer</span>Tiempo</div>
+          <div class="sidebar-item"><span class="material-icons">checklist</span>Checklist</div>
+          <div class="sidebar-item"><span class="material-icons">inventory</span>Repuestos</div>
+          <div class="sidebar-item"><span class="material-icons">draw</span>Firma</div>
+        </div>
+        <div class="desktop-main">
+          <div class="desktop-header">
+            <div><h1>Registro del Ticket</h1><div class="subtitle">50% completado</div></div>
+            <div class="ticket-badge" style="margin-bottom:0">#TK-2024-883</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+            <div>
+              <div class="card">
+                <div class="card-title">Datos del Equipo</div>
+                <div class="info-row"><span class="material-icons">print</span><div><div class="label">Modelo</div><div class="value">HP LaserJet Enterprise M608</div></div></div>
+                <div class="info-row"><span class="material-icons">qr_code</span><div><div class="label">Serie</div><div class="value">VCOSYS 3RJ455AN</div></div></div>
+                <div class="info-row"><span class="material-icons">location_on</span><div><div class="label">Área</div><div class="value">Logística Central</div></div></div>
+              </div>
+              <div class="field">
+                <label>Ticket Mesa de Servicio</label>
+                <input type="text" value="SL-SD-000891">
+              </div>
+              <div class="field">
+                <label>Técnico Asignado</label>
+                <input type="text" value="Carlos Mendoza" readonly>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title">Resumen del Estado</div>
+              <div style="display:flex;flex-direction:column;gap:12px;">
+                <div style="display:flex;align-items:center;gap:10px;font-size:14px;"><span class="material-icons" style="color:var(--green-light)">check_circle</span>Diagnóstico Inicial completado</div>
+                <div style="display:flex;align-items:center;gap:10px;font-size:14px;"><span class="material-icons" style="color:var(--green-light)">check_circle</span>Registro de Ticket</div>
+                <div style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--text-secondary);"><span class="material-icons" style="color:var(--divider)">radio_button_unchecked</span>Registro de Repuestos</div>
+                <div style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--text-secondary);"><span class="material-icons" style="color:var(--divider)">radio_button_unchecked</span>Estado Final</div>
+              </div>
+            </div>
+          </div>
+          <div class="btn-row" style="justify-content:flex-end;margin-top:8px;">
+            <button class="btn btn-secondary" onclick="gotoScreen('s-confirmacion')"><span class="material-icons">arrow_back</span>Atrás</button>
+            <button class="btn btn-primary" style="max-width:180px;" onclick="gotoScreen('s-tiempo')">Continuar<span class="material-icons">arrow_forward</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ════════════════════════════════════
+       SCREEN 6: CONTROL DE TIEMPO
+  ════════════════════════════════════ -->
+  <div class="screen" id="s-tiempo">
+    <div class="mobile-frame">
+      <div class="app-bar">
+        <div class="brand">
+          <div class="brand-icon"><span class="material-icons">print</span></div>
+          <div><div class="brand-name">Demo Arci</div><div class="brand-sub">Control de Tiempo</div></div>
+        </div>
+        <div class="client-chip">DEMO ARCI</div>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-label"><span>Progreso del Servicio</span><span>60% Completado</span></div>
+        <div class="progress-track"><div class="progress-fill" style="width:60%"></div></div>
+      </div>
+      <div class="screen-content">
+        <div class="screen-title">Control de Tiempo</div>
+        <div class="timer-display">
+          <div class="timer-digits" id="timerDisplay">00:00:00</div>
+          <div class="timer-label">Tiempo de resolución</div>
+          <div style="margin-top:8px;font-size:12px;color:var(--text-secondary);">Registra el tiempo para el informe final</div>
+          <button class="btn btn-primary timer-btn" id="timerBtn" onclick="toggleTimer()">
+            <span class="material-icons" id="timerIcon">play_arrow</span><span id="timerBtnText">Iniciar</span>
+          </button>
+          <button class="btn btn-secondary" style="width:120px;margin:10px auto 0;display:flex;font-size:13px;" onclick="resetTimer()">
+            <span class="material-icons">save</span>Guardar Tiempo
+          </button>
+        </div>
+        <div class="card">
+          <div class="card-title">Ticket Actual</div>
+          <div class="ticket-badge" style="margin-bottom:8px"><div class="dot"></div>#TK-2024-883</div>
+          <div class="info-row">
+            <span class="material-icons">print</span>
+            <div><div class="label">Modelo de Impresora</div><div class="value">HP LaserJet Enterprise M608</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="bottom-nav">
+        <button class="btn btn-secondary" onclick="gotoScreen('s-ticket')"><span class="material-icons">arrow_back</span>Atrás</button>
+        <button class="btn btn-primary" onclick="gotoScreen('s-checklist')">Siguiente<span class="material-icons">arrow_forward</span></button>
+      </div>
+    </div>
+
+    <div class="desktop-frame">
+      <div class="desktop-layout">
+        <div class="desktop-sidebar">
+          <div class="logo-area">
+            <div class="logo-icon"><span class="material-icons">print</span></div>
+            <div><div class="logo-text">Demo</div><div class="logo-sub">Arci</div></div>
+          </div>
+          <div class="sidebar-item"><span class="material-icons">category</span>Tipo</div>
+          <div class="sidebar-item"><span class="material-icons">play_circle</span>Inicio</div>
+          <div class="sidebar-item"><span class="material-icons">fact_check</span>Confirmación</div>
+          <div class="sidebar-item"><span class="material-icons">confirmation_number</span>Ticket</div>
+          <div class="sidebar-item active"><span class="material-icons">timer</span>Control de Tiempo</div>
+          <div class="sidebar-item"><span class="material-icons">checklist</span>Checklist</div>
+          <div class="sidebar-item"><span class="material-icons">inventory</span>Repuestos</div>
+          <div class="sidebar-item"><span class="material-icons">draw</span>Firma</div>
+        </div>
+        <div class="desktop-main">
+          <div class="desktop-header">
+            <div><h1>Control de Tiempo</h1><div class="subtitle">60% completado</div></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;">
+            <div class="card" style="text-align:center;padding:40px 20px;">
+              <div class="timer-digits" id="timerDisplay2" style="font-size:52px;">00:00:00</div>
+              <div class="timer-label">Tiempo de resolución en curso</div>
+              <div style="display:flex;gap:12px;justify-content:center;margin-top:24px;">
+                <button class="btn btn-primary" style="width:auto;padding:12px 28px;" onclick="toggleTimer2()">
+                  <span class="material-icons" id="timerIcon2">play_arrow</span><span id="timerBtnText2">Iniciar</span>
+                </button>
+                <button class="btn btn-secondary" onclick="resetTimer2()"><span class="material-icons">save</span>Guardar</button>
+              </div>
+            </div>
+            <div>
+              <div class="card">
+                <div class="card-title">Ticket Actual</div>
+                <div class="ticket-badge">#TK-2024-883</div>
+                <div class="info-row"><span class="material-icons">print</span><div><div class="label">Modelo</div><div class="value">HP LaserJet Enterprise M608</div></div></div>
+                <div class="info-row"><span class="material-icons">build</span><div><div class="label">Tipo</div><div class="value">Mantenimiento Preventivo</div></div></div>
+                <div class="info-row"><span class="material-icons">person</span><div><div class="label">Técnico</div><div class="value">Carlos Mendoza</div></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="btn-row" style="justify-content:flex-end;margin-top:16px;">
+            <button class="btn btn-secondary" onclick="gotoScreen('s-ticket')"><span class="material-icons">arrow_back</span>Atrás</button>
+            <button class="btn btn-primary" style="max-width:180px;" onclick="gotoScreen('s-checklist')">Siguiente<span class="material-icons">arrow_forward</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ════════════════════════════════════
+       SCREEN 7: CHECKLIST TÉCNICO
+  ════════════════════════════════════ -->
+  <div class="screen" id="s-checklist">
+    <div class="mobile-frame">
+      <div class="app-bar">
+        <div class="brand">
+          <div class="brand-icon"><span class="material-icons">print</span></div>
+          <div><div class="brand-name">Demo Arci</div><div class="brand-sub">Checklist Técnico</div></div>
+        </div>
+        <div class="client-chip">DEMO ARCI</div>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-label"><span>Global: 80%</span><span>Checklist</span></div>
+        <div class="progress-track"><div class="progress-fill" style="width:80%"></div></div>
+      </div>
+      <div class="screen-content">
+        <div class="screen-title">Checklist Técnico</div>
+        <div class="screen-subtitle">Complete todas las actividades de mantenimiento.</div>
+        <div class="card">
+          <div class="checklist-item">
+            <span class="material-icons" style="color:var(--green-light)">cleaning_services</span>
+            <div class="check-label">Limpieza realizada<br><small style="color:var(--text-secondary)">¿Se realizó correctamente?</small></div>
+            <div class="check-actions">
+              <button class="check-btn si active" onclick="toggleCheck(this)">SI</button>
+              <button class="check-btn no" onclick="toggleCheck(this)">NO</button>
+            </div>
+          </div>
+          <div class="checklist-item">
+            <span class="material-icons" style="color:var(--green-light)">print</span>
+            <div class="check-label">Prueba de Impresión<br><small style="color:var(--text-secondary)">¿Se realizó correctamente?</small></div>
+            <div class="check-actions">
+              <button class="check-btn si active" onclick="toggleCheck(this)">SI</button>
+              <button class="check-btn no" onclick="toggleCheck(this)">NO</button>
+            </div>
+          </div>
+          <div class="checklist-item">
+            <span class="material-icons" style="color:var(--green-light)">wifi</span>
+            <div class="check-label">Configuración de red<br><small style="color:var(--text-secondary)">¿Se realizó correctamente?</small></div>
+            <div class="check-actions">
+              <button class="check-btn si" onclick="toggleCheck(this)">SI</button>
+              <button class="check-btn no" onclick="toggleCheck(this)">NO</button>
+            </div>
+          </div>
+          <div class="checklist-item">
+            <span class="material-icons" style="color:var(--warning)">inventory_2</span>
+            <div class="check-label">¿Se utilizó algún repuesto?<br><small style="color:var(--text-secondary)">Registrar en repuestos</small></div>
+            <div class="check-actions">
+              <button class="check-btn si" onclick="toggleCheck(this)">SI</button>
+              <button class="check-btn no active" onclick="toggleCheck(this)">NO</button>
+            </div>
+          </div>
+        </div>
+        <div style="background:var(--surface2);border-radius:var(--radius);height:8px;margin-bottom:4px;overflow:hidden;">
+          <div style="width:80%;height:100%;background:var(--green-primary);border-radius:var(--radius);"></div>
+        </div>
+        <div style="font-size:12px;color:var(--text-secondary);text-align:center;">80% completado</div>
+      </div>
+      <div class="bottom-nav">
+        <button class="btn btn-secondary" onclick="gotoScreen('s-tiempo')"><span class="material-icons">arrow_back</span>Atrás</button>
+        <button class="btn btn-primary" onclick="gotoScreen('s-repuestos')">Siguiente<span class="material-icons">arrow_forward</span></button>
+      </div>
+    </div>
+
+    <div class="desktop-frame">
+      <div class="desktop-layout">
+        <div class="desktop-sidebar">
+          <div class="logo-area">
+            <div class="logo-icon"><span class="material-icons">print</span></div>
+            <div><div class="logo-text">Demo</div><div class="logo-sub">Arci</div></div>
+          </div>
+          <div class="sidebar-item"><span class="material-icons">category</span>Tipo</div>
+          <div class="sidebar-item"><span class="material-icons">play_circle</span>Inicio</div>
+          <div class="sidebar-item"><span class="material-icons">confirmation_number</span>Ticket</div>
+          <div class="sidebar-item"><span class="material-icons">timer</span>Tiempo</div>
+          <div class="sidebar-item active"><span class="material-icons">checklist</span>Checklist</div>
+          <div class="sidebar-item"><span class="material-icons">inventory</span>Repuestos</div>
+          <div class="sidebar-item"><span class="material-icons">assessment</span>Estado Final</div>
+          <div class="sidebar-item"><span class="material-icons">draw</span>Firma</div>
+        </div>
+        <div class="desktop-main">
+          <div class="desktop-header">
+            <div><h1>Checklist Técnico</h1><div class="subtitle">Complete todas las actividades requeridas</div></div>
+            <div class="status-chip chip-approved">80% completado</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+            <div class="card">
+              <div class="card-title">Actividades de Mantenimiento</div>
+              <div class="checklist-item">
+                <span class="material-icons" style="color:var(--green-light)">cleaning_services</span>
+                <div class="check-label">Limpieza realizada</div>
+                <div class="check-actions">
+                  <button class="check-btn si active">SI</button>
+                  <button class="check-btn no">NO</button>
+                </div>
+              </div>
+              <div class="checklist-item">
+                <span class="material-icons" style="color:var(--green-light)">print</span>
+                <div class="check-label">Prueba de Impresión</div>
+                <div class="check-actions">
+                  <button class="check-btn si active">SI</button>
+                  <button class="check-btn no">NO</button>
+                </div>
+              </div>
+              <div class="checklist-item">
+                <span class="material-icons" style="color:var(--green-light)">wifi</span>
+                <div class="check-label">Configuración de red</div>
+                <div class="check-actions">
+                  <button class="check-btn si">SI</button>
+                  <button class="check-btn no">NO</button>
+                </div>
+              </div>
+              <div class="checklist-item">
+                <span class="material-icons" style="color:var(--warning)">inventory_2</span>
+                <div class="check-label">¿Se utilizó repuesto?</div>
+                <div class="check-actions">
+                  <button class="check-btn si">SI</button>
+                  <button class="check-btn no active">NO</button>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="card">
+                <div class="card-title">Resumen del Checklist</div>
+                <div style="text-align:center;padding:16px 0;">
+                  <div style="font-size:40px;font-weight:700;color:var(--green-accent);">3/4</div>
+                  <div style="font-size:13px;color:var(--text-secondary);">Actividades completadas</div>
+                </div>
+                <div style="background:var(--surface3);border-radius:var(--radius-sm);height:10px;overflow:hidden;">
+                  <div style="width:80%;height:100%;background:var(--green-primary);border-radius:var(--radius-sm);"></div>
+                </div>
+              </div>
+              <div class="alert-warning alert-box">
+                <span class="material-icons">warning</span>
+                <div>Una actividad pendiente: Configuración de red no confirmada.</div>
+              </div>
+            </div>
+          </div>
+          <div class="btn-row" style="justify-content:flex-end;margin-top:8px;">
+            <button class="btn btn-secondary" onclick="gotoScreen('s-tiempo')"><span class="material-icons">arrow_back</span>Atrás</button>
+            <button class="btn btn-primary" style="max-width:180px;" onclick="gotoScreen('s-repuestos')">Siguiente<span class="material-icons">arrow_forward</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ════════════════════════════════════
+       SCREEN 8: REGISTRO DE REPUESTOS
+  ════════════════════════════════════ -->
+  <div class="screen" id="s-repuestos">
+    <div class="mobile-frame">
+      <div class="app-bar">
+        <div class="brand">
+          <div class="brand-icon"><span class="material-icons">print</span></div>
+          <div><div class="brand-name">Demo Arci</div><div class="brand-sub">Repuestos Utilizados</div></div>
+        </div>
+        <div class="client-chip">DEMO ARCI</div>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-label"><span>Progreso del Servicio</span><span>85%</span></div>
+        <div class="progress-track"><div class="progress-fill" style="width:85%"></div></div>
+      </div>
+      <div class="screen-content">
+        <div class="screen-title">Repuestos Utilizados</div>
+        <div class="screen-subtitle">Seleccione los componentes que fueron sustituidos durante la atención.</div>
+        <div class="card">
+          <div class="repuesto-row">
+            <div class="repuesto-icon"><span class="material-icons">print</span></div>
+            <div class="repuesto-name">Tóner HP 504A</div>
+            <div class="repuesto-qty">
+              <button class="qty-btn" onclick="changeQty(this,-1)">−</button>
+              <span class="qty-val">1</span>
+              <button class="qty-btn" onclick="changeQty(this,1)">+</button>
+            </div>
+          </div>
+          <div class="repuesto-row">
+            <div class="repuesto-icon"><span class="material-icons">cable</span></div>
+            <div class="repuesto-name">Rodillo de alimentación</div>
+            <div class="repuesto-qty">
+              <button class="qty-btn" onclick="changeQty(this,-1)">−</button>
+              <span class="qty-val">0</span>
+              <button class="qty-btn" onclick="changeQty(this,1)">+</button>
+            </div>
+          </div>
+          <div class="repuesto-row">
+            <div class="repuesto-icon"><span class="material-icons">settings</span></div>
+            <div class="repuesto-name">Fusor</div>
+            <div class="repuesto-qty">
+              <button class="qty-btn" onclick="changeQty(this,-1)">−</button>
+              <span class="qty-val">0</span>
+              <button class="qty-btn" onclick="changeQty(this,1)">+</button>
+            </div>
+          </div>
+          <div class="repuesto-row">
+            <div class="repuesto-icon"><span class="material-icons">build_circle</span></div>
+            <div class="repuesto-name">Kit de mantenimiento</div>
+            <div class="repuesto-qty">
+              <button class="qty-btn" onclick="changeQty(this,-1)">−</button>
+              <span class="qty-val">0</span>
+              <button class="qty-btn" onclick="changeQty(this,1)">+</button>
+            </div>
+          </div>
+          <div class="repuesto-row">
+            <div class="repuesto-icon"><span class="material-icons">usb</span></div>
+            <div class="repuesto-name">Cable USB</div>
+            <div class="repuesto-qty">
+              <button class="qty-btn" onclick="changeQty(this,-1)">−</button>
+              <span class="qty-val">0</span>
+              <button class="qty-btn" onclick="changeQty(this,1)">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Resumen Técnico</div>
+          <div class="info-row">
+            <span class="material-icons">print</span>
+            <div><div class="label">Equipo</div><div class="value">HP LaserJet Enterprise M608</div></div>
+          </div>
+          <div class="info-row">
+            <span class="material-icons">build</span>
+            <div><div class="label">Servicio</div><div class="value">Mantenimiento Preventivo General</div></div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Observaciones Técnicas</label>
+          <textarea placeholder="Describa las observaciones en comparación a la revisión técnica..."></textarea>
+        </div>
+      </div>
+      <div class="bottom-nav">
+        <button class="btn btn-secondary" onclick="gotoScreen('s-checklist')"><span class="material-icons">arrow_back</span>Atrás</button>
+        <button class="btn btn-primary" onclick="gotoScreen('s-estado')">Siguiente<span class="material-icons">arrow_forward</span></button>
+      </div>
+    </div>
+
+    <div class="desktop-frame">
+      <div class="desktop-layout">
+        <div class="desktop-sidebar">
+          <div class="logo-area">
+            <div class="logo-icon"><span class="material-icons">print</span></div>
+            <div><div class="logo-text">Demo</div><div class="logo-sub">Arci</div></div>
+          </div>
+          <div class="sidebar-item"><span class="material-icons">category</span>Tipo</div>
+          <div class="sidebar-item"><span class="material-icons">play_circle</span>Inicio</div>
+          <div class="sidebar-item"><span class="material-icons">confirmation_number</span>Ticket</div>
+          <div class="sidebar-item"><span class="material-icons">timer</span>Tiempo</div>
+          <div class="sidebar-item"><span class="material-icons">checklist</span>Checklist</div>
+          <div class="sidebar-item active"><span class="material-icons">inventory</span>Repuestos</div>
+          <div class="sidebar-item"><span class="material-icons">assessment</span>Estado Final</div>
+          <div class="sidebar-item"><span class="material-icons">draw</span>Firma</div>
+        </div>
+        <div class="desktop-main">
+          <div class="desktop-header">
+            <div><h1>Repuestos Utilizados</h1><div class="subtitle">Registre los componentes sustituidos</div></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+            <div class="card">
+              <div class="card-title">Lista de Repuestos</div>
+              <div class="repuesto-row"><div class="repuesto-icon"><span class="material-icons">print</span></div><div class="repuesto-name">Tóner HP 504A</div><div class="repuesto-qty"><button class="qty-btn">−</button><span class="qty-val">1</span><button class="qty-btn">+</button></div></div>
+              <div class="repuesto-row"><div class="repuesto-icon"><span class="material-icons">cable</span></div><div class="repuesto-name">Rodillo de alimentación</div><div class="repuesto-qty"><button class="qty-btn">−</button><span class="qty-val">0</span><button class="qty-btn">+</button></div></div>
+              <div class="repuesto-row"><div class="repuesto-icon"><span class="material-icons">settings</span></div><div class="repuesto-name">Fusor</div><div class="repuesto-qty"><button class="qty-btn">−</button><span class="qty-val">0</span><button class="qty-btn">+</button></div></div>
+              <div class="repuesto-row"><div class="repuesto-icon"><span class="material-icons">build_circle</span></div><div class="repuesto-name">Kit de mantenimiento</div><div class="repuesto-qty"><button class="qty-btn">−</button><span class="qty-val">0</span><button class="qty-btn">+</button></div></div>
+            </div>
+            <div>
+              <div class="card">
+                <div class="card-title">Resumen Técnico</div>
+                <div class="info-row"><span class="material-icons">print</span><div><div class="label">Equipo</div><div class="value">HP LaserJet Enterprise M608</div></div></div>
+                <div class="info-row"><span class="material-icons">build</span><div><div class="label">Servicio</div><div class="value">Mantenimiento Preventivo General</div></div></div>
+              </div>
+              <div class="field" style="margin-top:12px;">
+                <label>Observaciones Técnicas</label>
+                <textarea style="min-height:120px;" placeholder="Observaciones del técnico..."></textarea>
+              </div>
+            </div>
+          </div>
+          <div class="btn-row" style="justify-content:flex-end;margin-top:8px;">
+            <button class="btn btn-secondary" onclick="gotoScreen('s-checklist')"><span class="material-icons">arrow_back</span>Atrás</button>
+            <button class="btn btn-primary" style="max-width:180px;" onclick="gotoScreen('s-estado')">Siguiente<span class="material-icons">arrow_forward</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ════════════════════════════════════
+       SCREEN 9: ESTADO FINAL
+  ════════════════════════════════════ -->
+  <div class="screen" id="s-estado">
+    <div class="mobile-frame">
+      <div class="app-bar">
+        <div class="brand">
+          <div class="brand-icon"><span class="material-icons">print</span></div>
+          <div><div class="brand-name">Demo Arci</div><div class="brand-sub">Estado Final</div></div>
+        </div>
+        <div class="client-chip">DEMO ARCI</div>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-label"><span>Finalización del Informe</span><span>90%</span></div>
+        <div class="progress-track"><div class="progress-fill" style="width:90%"></div></div>
+      </div>
+      <div class="screen-content">
+        <div class="screen-title">Estado Final y Observaciones</div>
+        <div class="screen-subtitle">Indique el estado operativo final del equipo.</div>
+        <div class="card">
+          <div class="card-title">Estado Final</div>
+          <div class="type-grid">
+            <div class="type-card selected"><span class="material-icons">check_circle</span><span>Operativo</span></div>
+            <div class="type-card"><span class="material-icons">build</span><span>En Reparación</span></div>
+            <div class="type-card"><span class="material-icons">warning</span><span>Pendiente</span></div>
+            <div class="type-card"><span class="material-icons">cancel</span><span>No Operativo</span></div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Observaciones Técnicas</label>
+          <textarea placeholder="Describa el trabajo realizado, piezas sustituidas y recomendaciones para el cliente...">Se realizó mantenimiento preventivo completo al equipo. Se limpió el fusor y los rodillos. El equipo funciona de manera óptima.</textarea>
+        </div>
+        <div class="card">
+          <div class="card-title">Diagnóstico de Advertencia</div>
+          <div style="font-size:13px;color:var(--text-secondary);line-height:1.6;">El registro de repuestos es vital para el control de inventarios y la facturación de servicios. Asegúrese de que el stock haya sido actualizado con los materiales usados.</div>
+        </div>
+      </div>
+      <div class="bottom-nav">
+        <button class="btn btn-secondary" onclick="gotoScreen('s-repuestos')"><span class="material-icons">arrow_back</span>Atrás</button>
+        <button class="btn btn-primary" onclick="gotoScreen('s-firma')">Siguiente<span class="material-icons">arrow_forward</span></button>
+      </div>
+    </div>
+
+    <div class="desktop-frame">
+      <div class="desktop-layout">
+        <div class="desktop-sidebar">
+          <div class="logo-area">
+            <div class="logo-icon"><span class="material-icons">print</span></div>
+            <div><div class="logo-text">Demo</div><div class="logo-sub">Arci</div></div>
+          </div>
+          <div class="sidebar-item"><span class="material-icons">category</span>Tipo</div>
+          <div class="sidebar-item"><span class="material-icons">play_circle</span>Inicio</div>
+          <div class="sidebar-item"><span class="material-icons">confirmation_number</span>Ticket</div>
+          <div class="sidebar-item"><span class="material-icons">timer</span>Tiempo</div>
+          <div class="sidebar-item"><span class="material-icons">checklist</span>Checklist</div>
+          <div class="sidebar-item"><span class="material-icons">inventory</span>Repuestos</div>
+          <div class="sidebar-item active"><span class="material-icons">assessment</span>Estado Final</div>
+          <div class="sidebar-item"><span class="material-icons">draw</span>Firma</div>
+        </div>
+        <div class="desktop-main">
+          <div class="desktop-header">
+            <div><h1>Estado Final y Observaciones</h1><div class="subtitle">90% completado</div></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+            <div>
+              <div class="card">
+                <div class="card-title">Estado Final del Equipo</div>
+                <div class="type-grid">
+                  <div class="type-card selected"><span class="material-icons">check_circle</span><span>Operativo</span></div>
+                  <div class="type-card"><span class="material-icons">build</span><span>En Reparación</span></div>
+                  <div class="type-card"><span class="material-icons">warning</span><span>Pendiente</span></div>
+                  <div class="type-card"><span class="material-icons">cancel</span><span>No Operativo</span></div>
+                </div>
+              </div>
+              <div class="field">
+                <label>Observaciones Técnicas</label>
+                <textarea style="min-height:120px;">Se realizó mantenimiento preventivo completo. Se limpió el fusor y los rodillos. El equipo funciona de manera óptima.</textarea>
+              </div>
+            </div>
+            <div>
+              <div class="alert-warning alert-box">
+                <span class="material-icons">warning</span>
+                <div>El registro de repuestos es vital para el control de inventarios. Verifique el stock actualizado.</div>
+              </div>
+              <div class="card" style="margin-top:0;">
+                <div class="card-title">Progreso General</div>
+                <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px;">
+                  <div style="display:flex;justify-content:space-between;font-size:13px;"><span>Checklist completado</span><span class="status-chip chip-approved" style="font-size:10px;padding:2px 8px;">3/4</span></div>
+                  <div style="display:flex;justify-content:space-between;font-size:13px;"><span>Repuestos registrados</span><span class="status-chip chip-approved" style="font-size:10px;padding:2px 8px;">1 ítem</span></div>
+                  <div style="display:flex;justify-content:space-between;font-size:13px;"><span>Tiempo registrado</span><span class="status-chip chip-pending" style="font-size:10px;padding:2px 8px;">Pendiente</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="btn-row" style="justify-content:flex-end;margin-top:8px;">
+            <button class="btn btn-secondary" onclick="gotoScreen('s-repuestos')"><span class="material-icons">arrow_back</span>Atrás</button>
+            <button class="btn btn-primary" style="max-width:180px;" onclick="gotoScreen('s-firma')">Siguiente<span class="material-icons">arrow_forward</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ════════════════════════════════════
+       SCREEN 10: FIRMA DEL USUARIO
+  ════════════════════════════════════ -->
+  <div class="screen" id="s-firma">
+    <div class="mobile-frame">
+      <div class="app-bar">
+        <div class="brand">
+          <div class="brand-icon"><span class="material-icons">print</span></div>
+          <div><div class="brand-name">Demo Arci</div><div class="brand-sub">Firma del Usuario</div></div>
+        </div>
+        <div class="client-chip">DEMO ARCI</div>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-label"><span>Progreso del Servicio</span><span>95%</span></div>
+        <div class="progress-track"><div class="progress-fill" style="width:95%"></div></div>
+      </div>
+      <div class="screen-content">
+        <div class="screen-title">Firma del Usuario</div>
+        <div class="screen-subtitle">Por favor, firme en el recuadro para confirmar el servicio realizado.</div>
+        <div class="card">
+          <div class="info-row">
+            <span class="material-icons">business</span>
+            <div><div class="label">Empresa</div><div class="value">Demo Empresa SRC</div></div>
+          </div>
+          <div class="info-row">
+            <span class="material-icons">person</span>
+            <div><div class="label">Cliente</div><div class="value">Corporativo Test</div></div>
+          </div>
+          <div class="info-row">
+            <span class="material-icons">location_on</span>
+            <div><div class="label">Ubicación</div><div class="value">Piso 4, Ala Norte Solutions</div></div>
+          </div>
+        </div>
+        <div class="sign-canvas-wrap">
+          <canvas id="signCanvas" width="360" height="160"></canvas>
+          <div class="sign-name">Firma del responsable</div>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:12px;">
+          <button class="btn btn-secondary" style="flex:1;font-size:13px;" onclick="clearCanvas()"><span class="material-icons">clear</span>Limpiar</button>
+          <button class="btn btn-primary" style="flex:2;" onclick="gotoScreen('s-resumen')"><span class="material-icons">check</span>Confirmar Firma</button>
+        </div>
+      </div>
+      <div class="bottom-nav">
+        <button class="btn btn-secondary" onclick="gotoScreen('s-estado')"><span class="material-icons">arrow_back</span>Atrás</button>
+        <button class="btn btn-primary" onclick="gotoScreen('s-resumen')">Finalizar<span class="material-icons">arrow_forward</span></button>
+      </div>
+    </div>
+
+    <div class="desktop-frame">
+      <div class="desktop-layout">
+        <div class="desktop-sidebar">
+          <div class="logo-area">
+            <div class="logo-icon"><span class="material-icons">print</span></div>
+            <div><div class="logo-text">Demo</div><div class="logo-sub">Arci</div></div>
+          </div>
+          <div class="sidebar-item"><span class="material-icons">category</span>Tipo</div>
+          <div class="sidebar-item"><span class="material-icons">play_circle</span>Inicio</div>
+          <div class="sidebar-item"><span class="material-icons">confirmation_number</span>Ticket</div>
+          <div class="sidebar-item"><span class="material-icons">timer</span>Tiempo</div>
+          <div class="sidebar-item"><span class="material-icons">checklist</span>Checklist</div>
+          <div class="sidebar-item"><span class="material-icons">inventory</span>Repuestos</div>
+          <div class="sidebar-item"><span class="material-icons">assessment</span>Estado Final</div>
+          <div class="sidebar-item active"><span class="material-icons">draw</span>Firma</div>
+        </div>
+        <div class="desktop-main">
+          <div class="desktop-header">
+            <div><h1>Firma del Usuario</h1><div class="subtitle">Confirme el servicio con la firma del responsable</div></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;">
+            <div>
+              <div class="card">
+                <div class="card-title">Datos del Cliente</div>
+                <div class="info-row"><span class="material-icons">business</span><div><div class="label">Empresa</div><div class="value">Demo Empresa SRC</div></div></div>
+                <div class="info-row"><span class="material-icons">person</span><div><div class="label">Cliente</div><div class="value">Corporativo Test</div></div></div>
+                <div class="info-row"><span class="material-icons">location_on</span><div><div class="label">Ubicación</div><div class="value">Piso 4, Ala Norte Solutions</div></div></div>
+              </div>
+            </div>
+            <div>
+              <div class="card-title" style="margin-bottom:8px;font-size:12px;font-weight:500;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.6px;">Área de Firma</div>
+              <div class="sign-canvas-wrap">
+                <canvas id="signCanvas2" width="500" height="200"></canvas>
+                <div class="sign-name">Firma del responsable autorizado</div>
+              </div>
+              <div style="display:flex;gap:10px;margin-top:12px;">
+                <button class="btn btn-secondary" style="flex:1;" onclick="clearCanvas2()"><span class="material-icons">clear</span>Limpiar</button>
+                <button class="btn btn-primary" style="flex:2;" onclick="gotoScreen('s-resumen')"><span class="material-icons">check</span>Confirmar y Finalizar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ════════════════════════════════════
+       SCREEN 11: RESUMEN Y ACCIONES
+  ════════════════════════════════════ -->
+  <div class="screen" id="s-resumen">
+    <div class="mobile-frame">
+      <div class="app-bar">
+        <div class="brand">
+          <div class="brand-icon"><span class="material-icons">print</span></div>
+          <div><div class="brand-name">Demo Arci</div><div class="brand-sub">Resumen</div></div>
+        </div>
+        <div class="client-chip">DEMO ARCI</div>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-label"><span>Progreso del Servicio</span><span style="color:var(--green-accent)">100% Completado</span></div>
+        <div class="progress-track"><div class="progress-fill" style="width:100%"></div></div>
+      </div>
+      <div class="screen-content">
+        <div class="screen-title">Resumen y Acciones</div>
+        <div class="screen-subtitle">Verifique el resumen del servicio y descargue el informe.</div>
+        <div class="card">
+          <div class="card-title">Datos de la Impresora</div>
+          <div class="info-row">
+            <span class="material-icons">print</span>
+            <div><div class="label">Modelo</div><div class="value">HP LaserJet Enterprise M608</div></div>
+          </div>
+          <div class="info-row">
+            <span class="material-icons">qr_code</span>
+            <div><div class="label">Serie</div><div class="value">VCOSYS 3RJ455AN</div></div>
+          </div>
+          <div class="info-row">
+            <span class="material-icons">business</span>
+            <div><div class="label">Cliente</div><div class="value">Corporativo Test S.A.</div></div>
+          </div>
+        </div>
+        <div class="score-ring">
+          <svg class="ring-svg" width="100" height="100" viewBox="0 0 100 100">
+            <circle class="ring-bg" cx="50" cy="50" r="45"/>
+            <circle class="ring-fill" cx="50" cy="50" r="45"/>
+          </svg>
+          <div class="ring-value">95%</div>
+          <div class="ring-label">Operatividad Óptima</div>
+          <div class="status-chip chip-approved" style="margin-top:8px;">Estado: Aprobado</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Estado Final</div>
+          <div class="summary-item"><span class="material-icons summary-icon ok">check_circle</span><span class="summary-text">Limpieza de cabezales</span><span class="summary-status ok">OK</span></div>
+          <div class="summary-item"><span class="material-icons summary-icon ok">check_circle</span><span class="summary-text">Calibración de rodillos</span><span class="summary-status ok">OK</span></div>
+          <div class="summary-item"><span class="material-icons summary-icon ok">check_circle</span><span class="summary-text">Prueba de Impresión</span><span class="summary-status ok">OK</span></div>
+          <div class="summary-item"><span class="material-icons summary-icon pending">update</span><span class="summary-text">Actualización de Firmware</span><span class="summary-status pending">Pendiente</span></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px;">
+          <button class="btn btn-primary" onclick="alert('Atención finalizada correctamente ✓')">
+            <span class="material-icons">check_circle</span>Finalizar Atención
+          </button>
+          <button class="btn btn-outline" onclick="alert('Descargando PDF...')">
+            <span class="material-icons">download</span>Descargar PDF
+          </button>
+          <button class="btn btn-secondary" onclick="alert('Enviando por correo...')">
+            <span class="material-icons">email</span>Enviar por Correo
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="desktop-frame">
+      <div class="desktop-layout">
+        <div class="desktop-sidebar">
+          <div class="logo-area">
+            <div class="logo-icon"><span class="material-icons">print</span></div>
+            <div><div class="logo-text">Demo</div><div class="logo-sub">Arci</div></div>
+          </div>
+          <div class="sidebar-item done"><span class="material-icons" style="color:var(--green-light)">check_circle</span>Tipo</div>
+          <div class="sidebar-item done"><span class="material-icons" style="color:var(--green-light)">check_circle</span>Inicio</div>
+          <div class="sidebar-item done"><span class="material-icons" style="color:var(--green-light)">check_circle</span>Confirmación</div>
+          <div class="sidebar-item done"><span class="material-icons" style="color:var(--green-light)">check_circle</span>Ticket</div>
+          <div class="sidebar-item done"><span class="material-icons" style="color:var(--green-light)">check_circle</span>Tiempo</div>
+          <div class="sidebar-item done"><span class="material-icons" style="color:var(--green-light)">check_circle</span>Checklist</div>
+          <div class="sidebar-item done"><span class="material-icons" style="color:var(--green-light)">check_circle</span>Repuestos</div>
+          <div class="sidebar-item done"><span class="material-icons" style="color:var(--green-light)">check_circle</span>Firma</div>
+          <div class="sidebar-item active"><span class="material-icons">summarize</span>Resumen</div>
+        </div>
+        <div class="desktop-main">
+          <div class="desktop-header">
+            <div><h1>Resumen y Acciones</h1><div class="subtitle">Servicio completado exitosamente</div></div>
+            <div class="status-chip chip-approved" style="font-size:13px;padding:6px 16px;"><span class="material-icons" style="font-size:14px">check</span>100% Completado</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;">
+            <div>
+              <div class="card">
+                <div class="card-title">Datos del Equipo</div>
+                <div class="info-row"><span class="material-icons">print</span><div><div class="label">Modelo</div><div class="value">HP LaserJet Enterprise M608</div></div></div>
+                <div class="info-row"><span class="material-icons">business</span><div><div class="label">Cliente</div><div class="value">Corporativo Test S.A.</div></div></div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px;">
+                <button class="btn btn-primary" onclick="alert('Atención finalizada ✓')"><span class="material-icons">check_circle</span>Finalizar Atención</button>
+                <button class="btn btn-outline" onclick="alert('Descargando...')"><span class="material-icons">download</span>Descargar PDF</button>
+                <button class="btn btn-secondary" onclick="alert('Enviando...')"><span class="material-icons">email</span>Enviar por Correo</button>
+              </div>
+            </div>
+            <div style="text-align:center;">
+              <div class="card" style="padding:24px;">
+                <svg class="ring-svg" width="120" height="120" viewBox="0 0 100 100">
+                  <circle class="ring-bg" cx="50" cy="50" r="45"/>
+                  <circle class="ring-fill" cx="50" cy="50" r="45"/>
+                </svg>
+                <div class="ring-value" style="font-size:40px;">95%</div>
+                <div class="ring-label">Operatividad Óptima</div>
+                <div class="status-chip chip-approved" style="margin-top:12px;">Estado: Aprobado</div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title">Estado Final</div>
+              <div class="summary-item"><span class="material-icons summary-icon ok">check_circle</span><span class="summary-text">Limpieza de cabezales</span><span class="summary-status ok">OK</span></div>
+              <div class="summary-item"><span class="material-icons summary-icon ok">check_circle</span><span class="summary-text">Calibración de rodillos</span><span class="summary-status ok">OK</span></div>
+              <div class="summary-item"><span class="material-icons summary-icon ok">check_circle</span><span class="summary-text">Prueba de Impresión</span><span class="summary-status ok">OK</span></div>
+              <div class="summary-item"><span class="material-icons summary-icon pending">update</span><span class="summary-text">Actualización de Firmware</span><span class="summary-status pending">Pendiente</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /screens-wrapper -->
+
+<script>
+// ── Navigation ──
+function gotoScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const btns = document.querySelectorAll('#screenNav button');
+  btns.forEach(b => { b.classList.toggle('active', b.dataset.target === id); });
+  window.scrollTo(0,0);
+}
+
+document.querySelectorAll('#screenNav button').forEach(btn => {
+  btn.addEventListener('click', () => gotoScreen(btn.dataset.target));
+});
+
+// ── View toggle ──
+document.getElementById('btn-mobile').addEventListener('click', () => {
+  document.body.classList.remove('view-desktop');
+  document.body.classList.add('view-mobile');
+  document.getElementById('btn-mobile').classList.add('active');
+  document.getElementById('btn-desktop').classList.remove('active');
+});
+document.getElementById('btn-desktop').addEventListener('click', () => {
+  document.body.classList.remove('view-mobile');
+  document.body.classList.add('view-desktop');
+  document.getElementById('btn-desktop').classList.add('active');
+  document.getElementById('btn-mobile').classList.remove('active');
+});
+
+// ── Type card select ──
+function selectType(el) {
+  el.closest('.type-grid').querySelectorAll('.type-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+// ── Checklist toggle ──
+function toggleCheck(btn) {
+  const row = btn.closest('.check-actions');
+  row.querySelectorAll('.check-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ── Qty buttons ──
+function changeQty(btn, delta) {
+  const row = btn.closest('.repuesto-qty');
+  const valEl = row.querySelector('.qty-val');
+  let v = parseInt(valEl.textContent) + delta;
+  if (v < 0) v = 0;
+  valEl.textContent = v;
+}
+
+// ── Timer (mobile) ──
+let timerRunning = false, timerInterval = null, timerSeconds = 0;
+function toggleTimer() {
+  timerRunning = !timerRunning;
+  document.getElementById('timerIcon').textContent = timerRunning ? 'pause' : 'play_arrow';
+  document.getElementById('timerBtnText').textContent = timerRunning ? 'Pausar' : 'Reanudar';
+  if (timerRunning) {
+    timerInterval = setInterval(() => {
+      timerSeconds++;
+      document.getElementById('timerDisplay').textContent = formatTime(timerSeconds);
+    }, 1000);
+  } else { clearInterval(timerInterval); }
+}
+function resetTimer() {
+  clearInterval(timerInterval); timerRunning = false; timerSeconds = 0;
+  document.getElementById('timerDisplay').textContent = '00:00:00';
+  document.getElementById('timerIcon').textContent = 'play_arrow';
+  document.getElementById('timerBtnText').textContent = 'Iniciar';
+}
+
+// ── Timer (desktop) ──
+let timerRunning2 = false, timerInterval2 = null, timerSeconds2 = 0;
+function toggleTimer2() {
+  timerRunning2 = !timerRunning2;
+  document.getElementById('timerIcon2').textContent = timerRunning2 ? 'pause' : 'play_arrow';
+  document.getElementById('timerBtnText2').textContent = timerRunning2 ? 'Pausar' : 'Reanudar';
+  if (timerRunning2) {
+    timerInterval2 = setInterval(() => {
+      timerSeconds2++;
+      document.getElementById('timerDisplay2').textContent = formatTime(timerSeconds2);
+    }, 1000);
+  } else { clearInterval(timerInterval2); }
+}
+function resetTimer2() {
+  clearInterval(timerInterval2); timerRunning2 = false; timerSeconds2 = 0;
+  document.getElementById('timerDisplay2').textContent = '00:00:00';
+  document.getElementById('timerIcon2').textContent = 'play_arrow';
+  document.getElementById('timerBtnText2').textContent = 'Iniciar';
+}
+function formatTime(s) {
+  const h = String(Math.floor(s/3600)).padStart(2,'0');
+  const m = String(Math.floor((s%3600)/60)).padStart(2,'0');
+  const sec = String(s%60).padStart(2,'0');
+  return `${h}:${m}:${sec}`;
+}
+
+// ── Signature canvas (mobile) ──
+(function() {
+  const c = document.getElementById('signCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,c.width,c.height);
+  ctx.strokeStyle = '#1B5E20'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+  let drawing = false;
+  c.addEventListener('mousedown', e => { drawing=true; ctx.beginPath(); ctx.moveTo(e.offsetX,e.offsetY); });
+  c.addEventListener('mousemove', e => { if(!drawing)return; ctx.lineTo(e.offsetX,e.offsetY); ctx.stroke(); });
+  c.addEventListener('mouseup', () => drawing=false);
+  c.addEventListener('mouseleave', () => drawing=false);
+  c.addEventListener('touchstart', e => { e.preventDefault(); drawing=true; const t=e.touches[0]; const r=c.getBoundingClientRect(); ctx.beginPath(); ctx.moveTo(t.clientX-r.left,t.clientY-r.top); }, {passive:false});
+  c.addEventListener('touchmove', e => { e.preventDefault(); if(!drawing)return; const t=e.touches[0]; const r=c.getBoundingClientRect(); ctx.lineTo(t.clientX-r.left,t.clientY-r.top); ctx.stroke(); }, {passive:false});
+  c.addEventListener('touchend', () => drawing=false);
+})();
+function clearCanvas() {
+  const c = document.getElementById('signCanvas');
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,c.width,c.height);
+}
+
+// ── Signature canvas (desktop) ──
+(function() {
+  const c = document.getElementById('signCanvas2');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,c.width,c.height);
+  ctx.strokeStyle = '#1B5E20'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+  let drawing = false;
+  c.addEventListener('mousedown', e => { drawing=true; ctx.beginPath(); ctx.moveTo(e.offsetX,e.offsetY); });
+  c.addEventListener('mousemove', e => { if(!drawing)return; ctx.lineTo(e.offsetX,e.offsetY); ctx.stroke(); });
+  c.addEventListener('mouseup', () => drawing=false);
+  c.addEventListener('mouseleave', () => drawing=false);
+})();
+function clearCanvas2() {
+  const c = document.getElementById('signCanvas2');
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,c.width,c.height);
+}
+</script>
+</body>
+</html>
